@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abelhas: Arquitetas da Vida — Agrinho 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amber:    #F5A623;
+    --honey:    #C47A1E;
+    --dark-honey: #8B5E0A;
+    --bg:       #0D0A05;
+    --bg2:      #1A1208;
+    --bg3:      #231808;
+    --cream:    #FFF8E7;
+    --warm-white: #F5EDD8;
+    --text:     #E8D5AA;
+    --muted:    #9A8060;
+    --green:    #5C8A3C;
+    --green-light: #7DB85A;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── HEXAGON CANVAS BACKGROUND ── */
+  #hex-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.07;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 3rem;
+    background: rgba(13,10,5,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(245,166,35,0.15);
+  }
+
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--amber);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--amber); }
+
+  .nav-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--amber);
+    border: 1px solid rgba(245,166,35,0.4);
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 8rem 3rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--amber);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 40px;
+    height: 1px;
+    background: var(--amber);
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight: 900;
+    line-height: 0.95;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+    max-width: 900px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--amber);
+  }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 560px;
+    margin: 2rem 0 3rem;
+    line-height: 1.8;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.25s;
+    border: none;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn-primary {
+    background: var(--amber);
+    color: #0D0A05;
+  }
+
+  .btn-primary:hover {
+    background: #FFB833;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(245,166,35,0.3);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--amber);
+    border: 1px solid rgba(245,166,35,0.4);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(245,166,35,0.08);
+    border-color: var(--amber);
+  }
+
+  .hero-stats {
+    position: absolute;
+    bottom: 3rem; right: 3rem;
+    display: flex;
+    gap: 3rem;
+  }
+
+  .stat-item {
+    text-align: right;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--amber);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 0.25rem;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 3rem;
+  }
+
+  .section-pad {
+    padding: 7rem 0;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--amber);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--amber);
+    display: block;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--cream);
+    margin-bottom: 0.75rem;
+  }
+
+  p { color: var(--text); line-height: 1.8; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    border: none;
+    border-top: 1px solid rgba(245,166,35,0.12);
+    margin: 0;
+  }
+
+  /* ── INTRO STRIP ── */
+  .intro-strip {
+    background: var(--bg2);
+    border-top: 1px solid rgba(245,166,35,0.12);
+    border-bottom: 1px solid rgba(245,166,35,0.12);
+  }
+
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .intro-left {
+    padding: 6rem 4rem 6rem 0;
+    border-right: 1px solid rgba(245,166,35,0.12);
+  }
+
+  .intro-right {
+    padding: 6rem 0 6rem 4rem;
+  }
+
+  .quote-block {
+    border-left: 3px solid var(--amber);
+    padding-left: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .quote-block blockquote {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--cream);
+    line-height: 1.5;
+  }
+
+  .quote-block cite {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-style: normal;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── BEE ANATOMY SECTION ── */
+  .anatomy-section { background: var(--bg); }
+
+  .anatomy-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .bee-svg-wrap {
+    position: relative;
+  }
+
+  .bee-diagram {
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .anatomy-parts {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .part-item {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    padding: 1.25rem;
+    border: 1px solid rgba(245,166,35,0.12);
+    border-radius: 4px;
+    background: rgba(245,166,35,0.03);
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .part-item:hover {
+    border-color: rgba(245,166,35,0.4);
+    background: rgba(245,166,35,0.07);
+  }
+
+  .part-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--amber);
+    background: rgba(245,166,35,0.12);
+    padding: 0.3rem 0.5rem;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .part-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--cream);
+    margin-bottom: 0.2rem;
+  }
+
+  .part-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── HONEYCOMB CARDS ── */
+  .cards-section { background: var(--bg2); }
+
+  .cards-header {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 4rem;
+  }
+
+  .hex-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0;
+    margin: 0 auto;
+    max-width: 900px;
+  }
+
+  .hex-card-wrap {
+    width: 220px;
+    padding: 0 12px;
+    margin-bottom: 24px;
+  }
+
+  .hex-card {
+    background: var(--bg3);
+    border: 1px solid rgba(245,166,35,0.18);
+    border-radius: 6px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: all 0.3s;
+    height: 100%;
+  }
+
+  .hex-card:hover {
+    border-color: var(--amber);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(245,166,35,0.12);
+  }
+
+  .card-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+
+  .card-text {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ── PROCESS / TIMELINE ── */
+  .process-section { background: var(--bg); }
+
+  .timeline {
+    position: relative;
+    padding-left: 3rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--amber), transparent);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-bottom: 3rem;
+  }
+
+  .timeline-item:last-child { padding-bottom: 0; }
+
+  .timeline-dot {
+    position: absolute;
+    left: -2.35rem;
+    top: 0.2rem;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--amber);
+    background: var(--bg);
+  }
+
+  .timeline-dot.active { background: var(--amber); }
+
+  .timeline-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--amber);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+
+  .timeline-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-text {
+    font-size: 0.9rem;
+    color: var(--muted);
+    max-width: 500px;
+  }
+
+  /* ── ECOLOGY SECTION ── */
+  .ecology-section {
+    background: linear-gradient(180deg, var(--bg2) 0%, rgba(26,18,8,0.6) 100%);
+  }
+
+  .ecology-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+
+  .eco-card {
+    background: rgba(245,166,35,0.04);
+    border: 1px solid rgba(245,166,35,0.15);
+    border-radius: 6px;
+    padding: 2.5rem 2rem;
+    transition: all 0.3s;
+  }
+
+  .eco-card:hover {
+    border-color: rgba(245,166,35,0.4);
+    background: rgba(245,166,35,0.08);
+  }
+
+  .eco-icon { font-size: 2rem; margin-bottom: 1.2rem; display: block; }
+
+  .eco-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--cream);
+    margin-bottom: 0.75rem;
+  }
+
+  .eco-text { font-size: 0.88rem; color: var(--muted); line-height: 1.75; }
+
+  /* ── DATA VIZ BAR ── */
+  .data-section { background: var(--bg); border-top: 1px solid rgba(245,166,35,0.1); }
+
+  .data-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 1.2rem; }
+
+  .bar-item { }
+
+  .bar-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.4rem;
+  }
+
+  .bar-label { font-size: 0.85rem; color: var(--text); }
+
+  .bar-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--amber);
+  }
+
+  .bar-track {
+    height: 6px;
+    background: rgba(245,166,35,0.12);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--honey), var(--amber));
+    border-radius: 3px;
+    transform-origin: left;
+    animation: barGrow 1.5s ease-out forwards;
+    transform: scaleX(0);
+  }
+
+  @keyframes barGrow { to { transform: scaleX(1); } }
+
+  /* ── THREATS ── */
+  .threats-section { background: var(--bg2); }
+
+  .threats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .threat-card {
+    border: 1px solid rgba(196,122,30,0.2);
+    border-radius: 6px;
+    padding: 2rem;
+    background: rgba(139,94,10,0.06);
+    transition: all 0.3s;
+  }
+
+  .threat-card:hover {
+    border-color: rgba(245,166,35,0.4);
+  }
+
+  .threat-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--amber);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+
+  .threat-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--cream);
+    margin-bottom: 0.6rem;
+  }
+
+  .threat-text { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+
+  /* ── APICULTURA SECTION ── */
+  .apiculture-section { background: var(--bg); }
+
+  .apiculture-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .steps-list { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .step-row {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+
+  .step-circle {
+    width: 42px; height: 42px;
+    border: 1px solid var(--amber);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--amber);
+    flex-shrink: 0;
+  }
+
+  .step-body {}
+
+  .step-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--cream);
+    margin-bottom: 0.3rem;
+  }
+
+  .step-text { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .product-chip {
+    background: rgba(245,166,35,0.06);
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 4px;
+    padding: 1.2rem;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .product-chip:hover {
+    background: rgba(245,166,35,0.12);
+    border-color: var(--amber);
+  }
+
+  .product-chip span { font-size: 1.6rem; display: block; margin-bottom: 0.5rem; }
+
+  .product-chip p { font-size: 0.82rem; color: var(--muted); }
+
+  /* ── QUIZ SECTION ── */
+  .quiz-section {
+    background: var(--bg2);
+    border-top: 1px solid rgba(245,166,35,0.12);
+  }
+
+  .quiz-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .quiz-box {
+    background: var(--bg3);
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 8px;
+    padding: 3rem;
+    margin-top: 3rem;
+  }
+
+  .quiz-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--cream);
+    margin-bottom: 2rem;
+    line-height: 1.4;
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-opt {
+    padding: 1rem;
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: left;
+    line-height: 1.5;
+  }
+
+  .quiz-opt:hover {
+    border-color: var(--amber);
+    background: rgba(245,166,35,0.07);
+    color: var(--cream);
+  }
+
+  .quiz-opt.correct {
+    border-color: var(--green-light);
+    background: rgba(92,138,60,0.15);
+    color: var(--green-light);
+  }
+
+  .quiz-opt.wrong {
+    border-color: #c0392b;
+    background: rgba(192,57,43,0.12);
+    color: #e74c3c;
+  }
+
+  .quiz-feedback {
+    min-height: 2rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-score {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--amber);
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .quiz-next {
+    font-size: 0.85rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    background: #0A0804;
+    border-top: 1px solid rgba(245,166,35,0.12);
+    padding: 4rem 3rem 2rem;
+  }
+
+  .footer-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 3rem;
+  }
+
+  .footer-brand p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 1rem;
+    max-width: 300px;
+    line-height: 1.7;
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--amber);
+    font-weight: 700;
+  }
+
+  .footer-col h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--amber);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+
+  .footer-col ul { list-style: none; }
+
+  .footer-col ul li { margin-bottom: 0.6rem; }
+
+  .footer-col a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.2s;
+  }
+
+  .footer-col a:hover { color: var(--amber); }
+
+  .footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(245,166,35,0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-bottom p {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .footer-bottom span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--amber);
+    border: 1px solid rgba(245,166,35,0.3);
+    padding: 0.25rem 0.7rem;
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── SCROLLREVEAL CLASSES ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── HONEYBEE SVG ── */
+  .bee-hero {
+    position: absolute;
+    right: 3rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 380px;
+    opacity: 0.9;
+    animation: floatBee 5s ease-in-out infinite;
+  }
+
+  @keyframes floatBee {
+    0%, 100% { transform: translateY(-50%) rotate(-2deg); }
+    50% { transform: translateY(calc(-50% - 18px)) rotate(2deg); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 7rem 1.5rem 4rem; }
+    .hero-stats { position: static; flex-direction: row; margin-top: 3rem; justify-content: flex-start; gap: 2rem; }
+    .container { padding: 0 1.5rem; }
+    .intro-grid { grid-template-columns: 1fr; }
+    .intro-left { padding: 4rem 0 2rem; border-right: none; border-bottom: 1px solid rgba(245,166,35,0.12); }
+    .intro-right { padding: 2rem 0 4rem; }
+    .anatomy-grid, .data-grid, .apiculture-grid { grid-template-columns: 1fr; }
+    .ecology-grid { grid-template-columns: 1fr 1fr; }
+    .threats-grid { grid-template-columns: 1fr; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .bee-hero { display: none; }
+    .products-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .ecology-grid { grid-template-columns: 1fr; }
+    .products-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── POLLEN PARTICLES ── */
+  .pollen {
+    position: fixed;
+    border-radius: 50%;
+    background: var(--amber);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    animation: pollenFloat linear infinite;
+  }
+
+  @keyframes pollenFloat {
+    0% { opacity: 0; transform: translateY(100vh) scale(0); }
+    10% { opacity: 0.4; }
+    90% { opacity: 0.2; }
+    100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+  }
+
+  .highlight {
+    color: var(--amber);
+  }
+
+  .big-number {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 8vw, 7rem);
+    font-weight: 900;
+    color: var(--amber);
+    line-height: 1;
+  }
+
+  .sources-note {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 1rem;
+  }
+
+  .tag-chip {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--amber);
+    border: 1px solid rgba(245,166,35,0.3);
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- Hexagon canvas background -->
+<canvas id="hex-canvas"></canvas>
+
+<!-- Pollen particles (JS) -->
+
+<!-- ── NAVIGATION ── -->
+<nav>
+  <div class="nav-logo">🐝 Abelhas &amp; Vida</div>
+  <ul class="nav-links">
+    <li><a href="#intro">Sobre</a></li>
+    <li><a href="#anatomia">Anatomia</a></li>
+    <li><a href="#ecologia">Ecologia</a></li>
+    <li><a href="#apicultura">Apicultura</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nav-badge">Agrinho 2026</div>
+</nav>
+
+<!-- ── HERO ── -->
+<header>
+  <div class="hero container">
+    <div class="hero-eyebrow">Agrinho 2026 — Ensino Médio 1º Ano</div>
+    <h1>Abelhas:<br><em>Arquitetas</em><br>da Vida</h1>
+    <p class="hero-sub">
+      Pequenas em tamanho, imensas em importância. Descubra como as abelhas sustentam ecossistemas inteiros, produzem o mel mais antigo do mundo e são o termômetro da saúde do planeta.
+    </p>
+    <div class="hero-cta">
+      <a href="#intro" class="btn btn-primary">Explorar ↓</a>
+      <a href="#quiz" class="btn btn-secondary">Testar conhecimento</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">20 mil</div>
+        <div class="stat-label">Espécies de abelhas</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">75%</div>
+        <div class="stat-label">Flores dependem delas</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">600+</div>
+        <div class="stat-label">Espécies no Brasil</div>
+      </div>
+    </div>
+
+    <!-- Decorative bee SVG -->
+    <svg class="bee-hero" viewBox="0 0 300 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body -->
+      <ellipse cx="150" cy="160" rx="55" ry="75" fill="#F5A623" opacity="0.95"/>
+      <!-- Stripes -->
+      <rect x="95" y="145" width="110" height="16" rx="3" fill="#1A1208" opacity="0.9"/>
+      <rect x="95" y="173" width="110" height="14" rx="3" fill="#1A1208" opacity="0.9"/>
+      <rect x="98" y="200" width="104" height="12" rx="3" fill="#1A1208" opacity="0.7"/>
+      <!-- Head -->
+      <ellipse cx="150" cy="95" rx="38" ry="34" fill="#C47A1E"/>
+      <!-- Eyes -->
+      <ellipse cx="136" cy="88" rx="9" ry="10" fill="#1A1208"/>
+      <ellipse cx="164" cy="88" rx="9" ry="10" fill="#1A1208"/>
+      <circle cx="133" cy="85" r="3" fill="white"/>
+      <circle cx="161" cy="85" r="3" fill="white"/>
+      <!-- Antennae -->
+      <path d="M136 62 Q120 40 108 28" stroke="#C47A1E" stroke-width="3" stroke-linecap="round"/>
+      <path d="M164 62 Q178 40 192 28" stroke="#C47A1E" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="108" cy="28" r="6" fill="#F5A623"/>
+      <circle cx="192" cy="28" r="6" fill="#F5A623"/>
+      <!-- Wings -->
+      <ellipse cx="90" cy="120" rx="55" ry="28" fill="rgba(200,230,255,0.4)" transform="rotate(-18 90 120)"/>
+      <ellipse cx="210" cy="120" rx="55" ry="28" fill="rgba(200,230,255,0.4)" transform="rotate(18 210 120)"/>
+      <ellipse cx="88" cy="148" rx="38" ry="18" fill="rgba(200,230,255,0.25)" transform="rotate(-12 88 148)"/>
+      <ellipse cx="212" cy="148" rx="38" ry="18" fill="rgba(200,230,255,0.25)" transform="rotate(12 212 148)"/>
+      <!-- Stinger -->
+      <path d="M150 232 L143 255 L150 248 L157 255 Z" fill="#8B5E0A"/>
+      <!-- Legs -->
+      <path d="M97 165 Q75 160 60 170" stroke="#8B5E0A" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M203 165 Q225 160 240 170" stroke="#8B5E0A" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M97 185 Q72 188 58 200" stroke="#8B5E0A" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M203 185 Q228 188 242 200" stroke="#8B5E0A" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M100 210 Q82 220 74 235" stroke="#8B5E0A" stroke-width="2" stroke-linecap="round"/>
+      <path d="M200 210 Q218 220 226 235" stroke="#8B5E0A" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+</header>
+
+<!-- ── INTRO ── -->
+<section id="intro" class="intro-strip">
+  <div class="container">
+    <div class="intro-grid">
+      <div class="intro-left">
+        <div class="section-label reveal">O que são as abelhas?</div>
+        <h2 class="reveal">Muito mais do<br>que produtoras<br>de mel</h2>
+        <p class="reveal">As abelhas pertencem à ordem <em>Hymenoptera</em>, surgindo na Terra há mais de <span class="highlight">100 milhões de anos</span>. São insetos eussociais — ou seja, vivem em colônias altamente organizadas, com divisão de tarefas entre rainha, operárias e zangões.</p>
+        <div class="quote-block reveal">
+          <blockquote>"Se as abelhas desaparecessem, o homem teria apenas quatro anos de vida."</blockquote>
+          <cite>— Atribuído a Albert Einstein (popular na literatura ecológica)</cite>
+        </div>
+        <p class="reveal">No Brasil, convivemos com mais de 600 espécies nativas de abelhas sem ferrão — as famosas meliponíneas — que fazem parte da nossa biodiversidade há milhões de anos antes da chegada dos europeus.</p>
+      </div>
+      <div class="intro-right">
+        <div class="section-label reveal">Curiosidades científicas</div>
+        <h2 class="reveal">Números que<br>impressionam</h2>
+
+        <div style="margin: 2rem 0;" class="reveal">
+          <div class="big-number">1 kg</div>
+          <p style="font-size:0.9rem; color:var(--muted); margin-top:0.5rem;">de mel exige que as abelhas visitem entre <span class="highlight">2 e 4 milhões de flores</span> e percorram até 60 mil km — o equivalente a uma volta e meia ao redor da Terra.</p>
+        </div>
+
+        <div style="margin: 2rem 0;" class="reveal">
+          <div class="big-number">40°C</div>
+          <p style="font-size:0.9rem; color:var(--muted); margin-top:0.5rem;">É a temperatura que as operárias mantêm na colmeia durante o inverno, batendo as asas para gerar calor e proteger a cria.</p>
+        </div>
+
+        <div style="margin: 2rem 0;" class="reveal">
+          <span class="tag-chip">Dança das abelhas</span>
+          <span class="tag-chip">Linguagem simbólica</span>
+          <span class="tag-chip">Memória floral</span>
+          <p style="font-size:0.9rem; color:var(--muted); margin-top:0.5rem;">As abelhas comunicam a localização de flores por meio de uma dança em forma de "8" — o <strong style="color:var(--cream)">Waggle Dance</strong> — codificando direção, distância e qualidade da fonte de alimento.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ANATOMIA ── -->
+<section id="anatomia" class="anatomy-section section-pad">
+  <div class="container">
+    <div class="anatomy-grid">
+      <div class="bee-svg-wrap reveal">
+        <div class="section-label">Morfologia</div>
+        <h2>Anatomia da<br>abelha operária</h2>
+        <p style="margin-bottom:2rem; font-size:0.9rem; color:var(--muted);">O corpo das abelhas é dividido em três tagmas — cabeça, tórax e abdome — cada um com funções especializadas e altamente adaptadas para a vida em colônia.</p>
+        <!-- Bee body diagram -->
+        <svg viewBox="0 0 480 220" class="bee-diagram" xmlns="http://www.w3.org/2000/svg">
+          <!-- Abdomen -->
+          <ellipse cx="310" cy="110" rx="100" ry="60" fill="#F5A623" opacity="0.9"/>
+          <rect x="212" y="95" width="196" height="13" rx="3" fill="#1A1208" opacity="0.8"/>
+          <rect x="215" y="118" width="190" height="12" rx="3" fill="#1A1208" opacity="0.8"/>
+          <rect x="220" y="140" width="180" height="10" rx="3" fill="#1A1208" opacity="0.7"/>
+          <!-- Thorax -->
+          <ellipse cx="185" cy="110" rx="48" ry="46" fill="#C47A1E"/>
+          <!-- Head -->
+          <ellipse cx="105" cy="110" rx="38" ry="36" fill="#C47A1E"/>
+          <!-- Eyes -->
+          <ellipse cx="92" cy="103" rx="9" ry="10" fill="#1A1208"/>
+          <circle cx="89" cy="100" r="3" fill="white"/>
+          <!-- Antennae -->
+          <path d="M100 74 Q88 54 78 38" stroke="#C47A1E" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="78" cy="38" r="5" fill="#F5A623"/>
+          <path d="M118 74 Q126 54 136 38" stroke="#C47A1E" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="136" cy="38" r="5" fill="#F5A623"/>
+          <!-- Wings -->
+          <ellipse cx="185" cy="68" rx="70" ry="22" fill="rgba(200,230,255,0.5)" transform="rotate(-8 185 68)"/>
+          <ellipse cx="185" cy="88" rx="50" ry="14" fill="rgba(200,230,255,0.3)" transform="rotate(-5 185 88)"/>
+          <!-- Stinger -->
+          <path d="M407 110 L430 105 L425 110 L430 115 Z" fill="#8B5E0A"/>
+          <!-- Legs -->
+          <path d="M165 130 Q145 148 130 162" stroke="#8B5E0A" stroke-width="2" stroke-linecap="round"/>
+          <path d="M185 138 Q182 160 178 175" stroke="#8B5E0A" stroke-width="2" stroke-linecap="round"/>
+          <path d="M205 130 Q218 148 228 162" stroke="#8B5E0A" stroke-width="2" stroke-linecap="round"/>
+          <!-- Labels -->
+          <line x1="105" y1="150" x2="105" y2="190" stroke="rgba(245,166,35,0.4)" stroke-width="1" stroke-dasharray="3,3"/>
+          <text x="105" y="205" fill="#F5A623" font-size="10" text-anchor="middle" font-family="monospace">CABEÇA</text>
+          <line x1="185" y1="158" x2="185" y2="190" stroke="rgba(245,166,35,0.4)" stroke-width="1" stroke-dasharray="3,3"/>
+          <text x="185" y="205" fill="#F5A623" font-size="10" text-anchor="middle" font-family="monospace">TÓRAX</text>
+          <line x1="310" y1="170" x2="310" y2="190" stroke="rgba(245,166,35,0.4)" stroke-width="1" stroke-dasharray="3,3"/>
+          <text x="310" y="205" fill="#F5A623" font-size="10" text-anchor="middle" font-family="monospace">ABDOME</text>
+          <!-- Corbiculas label -->
+          <circle cx="228" cy="162" r="4" fill="#F5A623"/>
+          <line x1="228" y1="166" x2="260" y2="195" stroke="rgba(245,166,35,0.5)" stroke-width="1"/>
+          <text x="263" y="198" fill="#F5A623" font-size="9" font-family="monospace">corbícula</text>
+        </svg>
+      </div>
+
+      <div class="anatomy-parts">
+        <div class="part-item reveal">
+          <div class="part-num">01</div>
+          <div>
+            <div class="part-name">Cabeça</div>
+            <div class="part-desc">Abriga os olhos compostos (visão ultravioleta), olhos simples (ocelos), antenas altamente sensíveis para detectar cheiros e feromônios, e a probóscide para sugar néctar.</div>
+          </div>
+        </div>
+        <div class="part-item reveal">
+          <div class="part-num">02</div>
+          <div>
+            <div class="part-name">Tórax &amp; Asas</div>
+            <div class="part-desc">Centro locomotor com 4 asas membranosas que batem até 230 vezes por segundo. Músculos de voo indiretos permitem voar até 40 km/h e percorrer até 3 km por dia.</div>
+          </div>
+        </div>
+        <div class="part-item reveal">
+          <div class="part-num">03</div>
+          <div>
+            <div class="part-name">Abdome &amp; Ferrão</div>
+            <div class="part-desc">Contém as glândulas de veneno, as glândulas cerígenas (produção de cera) e o ferrão — um ovipositor modificado presente apenas nas fêmeas.</div>
+          </div>
+        </div>
+        <div class="part-item reveal">
+          <div class="part-num">04</div>
+          <div>
+            <div class="part-name">Corbículas (cestos de pólen)</div>
+            <div class="part-desc">Estruturas côncavas na tíbia das pernas traseiras que acumulam pólen umedecido com néctar. Uma única abelha pode carregar até 35% do seu peso em pólen.</div>
+          </div>
+        </div>
+        <div class="part-item reveal">
+          <div class="part-num">05</div>
+          <div>
+            <div class="part-name">Glândulas Salivares</div>
+            <div class="part-desc">Produzem enzimas como a invertase, que converte a sacarose do néctar em glicose e frutose durante o processo de maturação do mel.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CARDS / CASTAS ── -->
+<section class="cards-section section-pad">
+  <div class="container">
+    <div class="cards-header reveal">
+      <div class="section-label" style="justify-content:center">Organização social</div>
+      <h2>A hierarquia<br>da colmeia</h2>
+      <p style="color:var(--muted); font-size:0.9rem;">Uma colmeia de <em>Apis mellifera</em> pode abrigar até 80.000 indivíduos, cada um com papel preciso e insubstituível.</p>
+    </div>
+
+    <div class="hex-grid">
+      <div class="hex-card-wrap reveal">
+        <div class="hex-card">
+          <span class="card-icon">👑</span>
+          <div class="card-title">Rainha</div>
+          <div class="card-text">Única fêmea reprodutora. Pode viver até 5 anos e pôr mais de 2.000 ovos por dia durante o pico da primavera.</div>
+        </div>
+      </div>
+      <div class="hex-card-wrap reveal">
+        <div class="hex-card">
+          <span class="card-icon">⚙️</span>
+          <div class="card-title">Operárias</div>
+          <div class="card-text">Fêmeas estéreis que executam todas as tarefas: construção, limpeza, defesa, coleta de néctar, cuidado da cria e produção de mel.</div>
+        </div>
+      </div>
+      <div class="hex-card-wrap reveal">
+        <div class="hex-card">
+          <span class="card-icon">🌸</span>
+          <div class="card-title">Zangões</div>
+          <div class="card-text">Machos cuja única função é fertilizar a rainha. Não possuem ferrão nem corbículas. São expulsos da colmeia no outono.</div>
+        </div>
+      </div>
+      <div class="hex-card-wrap reveal">
+        <div class="hex-card">
+          <span class="card-icon">🔬</span>
+          <div class="card-title">Geleia Real</div>
+          <div class="card-text">Substância rica em proteínas produzida pelas abelhas nutrizes. Define se uma larva se tornará rainha ou operária.</div>
+        </div>
+      </div>
+      <div class="hex-card-wrap reveal">
+        <div class="hex-card">
+          <span class="card-icon">🏗️</span>
+          <div class="card-title">Engenharia Hexagonal</div>
+          <div class="card-text">Os alvéolos hexagonais maximizam o espaço e minimizam o uso de cera — uma solução geométrica que intriga matemáticos há séculos.</div>
+        </div>
+      </div>
+      <div class="hex-card-wrap reveal">
+        <div class="hex-card">
+          <span class="card-icon">🧬</span>
+          <div class="card-title">Enxameação</div>
+          <div class="card-text">Mecanismo de reprodução da colônia: metade das operárias parte com a rainha velha para fundar uma nova colmeia.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CICLO DE VIDA ── -->
+<section class="process-section section-pad">
+  <div class="container">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:start;">
+      <div class="reveal">
+        <div class="section-label">Metamorfose completa</div>
+        <h2>Ciclo de vida<br>da abelha operária</h2>
+        <p style="color:var(--muted); font-size:0.9rem; margin-top:1rem;">As abelhas passam por 4 estágios de desenvolvimento — holometabolia — completando sua metamorfose em aproximadamente 21 dias.</p>
+
+        <div style="margin-top:2.5rem; padding:1.5rem; border:1px solid rgba(245,166,35,0.2); border-radius:4px; background:rgba(245,166,35,0.04);">
+          <div style="font-family:'Space Mono',monospace; font-size:0.7rem; color:var(--amber); letter-spacing:0.1em; margin-bottom:1rem;">COMPARAÇÃO DE DURAÇÃO (dias)</div>
+          <div style="margin-bottom:0.75rem;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;"><span style="font-size:0.82rem;">Ovo</span><span style="font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--amber);">3 dias</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:14%;animation-delay:0.2s"></div></div>
+          </div>
+          <div style="margin-bottom:0.75rem;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;"><span style="font-size:0.82rem;">Larva</span><span style="font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--amber);">6 dias</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:29%;animation-delay:0.4s"></div></div>
+          </div>
+          <div style="margin-bottom:0.75rem;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;"><span style="font-size:0.82rem;">Pupa (opérculo)</span><span style="font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--amber);">12 dias</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:57%;animation-delay:0.6s"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;"><span style="font-size:0.82rem;">Adulto (operária)</span><span style="font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--amber);">21–42 dias</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:100%;animation-delay:0.8s"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline reveal">
+        <div class="timeline-item">
+          <div class="timeline-dot active"></div>
+          <div class="timeline-tag">Dia 1–3</div>
+          <div class="timeline-title">Ovo</div>
+          <div class="timeline-text">A rainha deposita um único ovo em cada alvéolo. Ovos fertilizados geram fêmeas; ovos não fertilizados geram zangões (partenogênese arrenótoca).</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot active"></div>
+          <div class="timeline-tag">Dia 4–9</div>
+          <div class="timeline-title">Larva</div>
+          <div class="timeline-text">A larva é alimentada pelas abelhas nutrizes com geleia real (nos primeiros dias) e depois com uma mistura de mel e pólen chamada "pão de abelha".</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot active"></div>
+          <div class="timeline-tag">Dia 10–21</div>
+          <div class="timeline-title">Pupa (Crisálida)</div>
+          <div class="timeline-text">O alvéolo é operculado com cera. Dentro, ocorre a metamorfose completa: formação de asas, olhos compostos, ferrão e todos os órgãos adultos.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-tag">A partir do dia 21</div>
+          <div class="timeline-title">Abelha Adulta</div>
+          <div class="timeline-text">A jovem operária mastiga o opérculo e emerge. Nos primeiros dias atua como abelha nutriz; depois progride para construtora, guarda e, por fim, campeira (coletora).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ECOLOGIA ── -->
+<section id="ecologia" class="ecology-section section-pad">
+  <div class="container">
+    <div class="reveal" style="max-width:600px; margin-bottom:4rem;">
+      <div class="section-label">Serviços ecossistêmicos</div>
+      <h2>Por que as abelhas<br>são indispensáveis?</h2>
+      <p style="color:var(--muted); font-size:0.9rem;">A polinização realizada pelas abelhas é essencial para a reprodução de plantas com flor — e, por consequência, para toda a cadeia alimentar terrestre.</p>
+    </div>
+
+    <div class="ecology-grid">
+      <div class="eco-card reveal">
+        <span class="eco-icon">🌾</span>
+        <div class="eco-title">Segurança Alimentar</div>
+        <div class="eco-text">Cerca de 1/3 de tudo que comemos depende direta ou indiretamente da polinização por abelhas, incluindo frutas, verduras, oleaginosas e cacau.</div>
+      </div>
+      <div class="eco-card reveal">
+        <span class="eco-icon">🌳</span>
+        <div class="eco-title">Diversidade Vegetal</div>
+        <div class="eco-text">Mais de 90% das espécies de plantas com flor dependem de polinizadores para se reproduzir, garantindo a biodiversidade dos ecossistemas florestais.</div>
+      </div>
+      <div class="eco-card reveal">
+        <span class="eco-icon">💰</span>
+        <div class="eco-title">Valor Econômico</div>
+        <div class="eco-text">O serviço de polinização é avaliado em mais de R$ 43 bilhões por ano para a agricultura brasileira, segundo dados do Ministério da Agricultura.</div>
+      </div>
+      <div class="eco-card reveal">
+        <span class="eco-icon">🌿</span>
+        <div class="eco-title">Matas Ciliares &amp; Cerrado</div>
+        <div class="eco-text">No Paraná, as abelhas nativas como <em>Melipona quadrifasciata</em> (mandaçaia) são polinizadoras essenciais das matas de araucária e do corredor de biodiversidade.</div>
+      </div>
+      <div class="eco-card reveal">
+        <span class="eco-icon">🩺</span>
+        <div class="eco-title">Bioindicadoras</div>
+        <div class="eco-text">A saúde das colônias funciona como termômetro do ambiente. Quando as abelhas desaparecem de uma região, é sinal de degradação ambiental, uso excessivo de agrotóxicos ou perda de habitat.</div>
+      </div>
+      <div class="eco-card reveal">
+        <span class="eco-icon">🔬</span>
+        <div class="eco-title">Pesquisa Científica</div>
+        <div class="eco-text">Compostos do veneno de abelha (<em>melitina</em>) e da própolis são estudados para tratamento de câncer, infecções resistentes a antibióticos e doenças neurodegenerativas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── AMEAÇAS ── -->
+<section class="threats-section section-pad">
+  <div class="container">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:start;">
+      <div class="reveal">
+        <div class="section-label">Crise global de polinizadores</div>
+        <h2>As grandes<br>ameaças às abelhas</h2>
+        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:2rem;">Desde 2006, o fenômeno chamado <strong style="color:var(--cream)">CCD — Colony Collapse Disorder</strong> (Síndrome do Colapso das Colônias) alertou o mundo para o desaparecimento em massa de abelhas.</p>
+
+        <div style="padding:2rem; border:1px solid rgba(245,166,35,0.2); background:rgba(245,166,35,0.04); border-radius:4px;">
+          <div style="font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--amber);letter-spacing:0.1em;margin-bottom:1.5rem;">QUEDA POPULACIONAL EM ALGUMAS REGIÕES</div>
+          <div class="bar-chart">
+            <div class="bar-item">
+              <div class="bar-header"><span class="bar-label">América do Norte</span><span class="bar-value">–30% ao ano</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:80%;animation-delay:0.2s"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-header"><span class="bar-label">Europa</span><span class="bar-value">–25% ao ano</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:65%;animation-delay:0.4s"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-header"><span class="bar-label">Abelhas nativas — Brasil</span><span class="bar-value">Risco crescente</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:45%;animation-delay:0.6s"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-header"><span class="bar-label">Espécies ameaçadas global</span><span class="bar-value">+700 espécies</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:55%;animation-delay:0.8s"></div></div>
+            </div>
+          </div>
+          <div class="sources-note">* Dados baseados em relatórios da FAO e IPBES (Plataforma Intergovernamental sobre Biodiversidade)</div>
+        </div>
+      </div>
+
+      <div class="threats-grid">
+        <div class="threat-card reveal">
+          <div class="threat-num">AMEAÇA 01</div>
+          <div class="threat-title">Agrotóxicos (Neonicotinoides)</div>
+          <div class="threat-text">Pesticidas sistêmicos presentes em sementes tratadas que afetam o sistema nervoso das abelhas, comprometendo sua orientação e memória.</div>
+        </div>
+        <div class="threat-card reveal">
+          <div class="threat-num">AMEAÇA 02</div>
+          <div class="threat-title">Perda de Habitat</div>
+          <div class="threat-text">O desmatamento e a monocultura eliminam a diversidade floral necessária para a dieta variada das abelhas e seus locais de nidificação.</div>
+        </div>
+        <div class="threat-card reveal">
+          <div class="threat-num">AMEAÇA 03</div>
+          <div class="threat-title">Varroa destructor</div>
+          <div class="threat-text">Ácaro parasita que se alimenta da hemolinfa das abelhas, enfraquecendo pupas e adultos e transmitindo vírus letais às colônias.</div>
+        </div>
+        <div class="threat-card reveal">
+          <div class="threat-num">AMEAÇA 04</div>
+          <div class="threat-title">Mudanças Climáticas</div>
+          <div class="threat-text">Alterações na temperatura e no regime de chuvas desincronizam a floração das plantas com os ciclos reprodutivos das abelhas.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── APICULTURA ── -->
+<section id="apicultura" class="apiculture-section section-pad">
+  <div class="container">
+    <div class="apiculture-grid">
+      <div>
+        <div class="section-label reveal">Atividade humana sustentável</div>
+        <h2 class="reveal">A apicultura no<br>Paraná e no Brasil</h2>
+        <p class="reveal" style="color:var(--muted); font-size:0.9rem; margin-bottom:2rem;">O Brasil é o 10º maior produtor de mel do mundo. O Paraná destaca-se como um dos estados líderes em produção e na criação racional de abelhas sem ferrão (meliponicultura).</p>
+
+        <div class="steps-list">
+          <div class="step-row reveal">
+            <div class="step-circle">01</div>
+            <div class="step-body">
+              <div class="step-title">Instalação do apiário</div>
+              <div class="step-text">Escolha do local com boa flora apícola, água limpa, sombra parcial e proteção contra ventos. Respeitar a distância mínima de centros urbanos.</div>
+            </div>
+          </div>
+          <div class="step-row reveal">
+            <div class="step-circle">02</div>
+            <div class="step-body">
+              <div class="step-title">Equipamentos do apicultor</div>
+              <div class="step-text">Macacão com véu, luvas, fumigador e formão são obrigatórios para inspeção segura das colmeias. A fumaça acalma as abelhas ao suprimir os feromônios de alarme.</div>
+            </div>
+          </div>
+          <div class="step-row reveal">
+            <div class="step-circle">03</div>
+            <div class="step-body">
+              <div class="step-title">Manejo das colmeias</div>
+              <div class="step-text">Inspeções regulares para monitorar saúde da rainha, presença de postura, reservas de mel e pólen, e sinais de doenças como varroase ou loque.</div>
+            </div>
+          </div>
+          <div class="step-row reveal">
+            <div class="step-circle">04</div>
+            <div class="step-body">
+              <div class="step-title">Extração e beneficiamento</div>
+              <div class="step-text">O mel é desoperculado, centrifugado, filtrado e envasado em condições higiênicas. A umidade deve ser inferior a 20% para evitar fermentação.</div>
+            </div>
+          </div>
+          <div class="step-row reveal">
+            <div class="step-circle">05</div>
+            <div class="step-body">
+              <div class="step-title">Meliponicultura nativa</div>
+              <div class="step-text">Criação de abelhas sem ferrão como Jataí, Mandaçaia e Uruçu em caixas racionais — atividade que preserva espécies nativas e produz mel premium com alto valor agregado.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label reveal">Produtos da colmeia</div>
+        <h2 class="reveal">O que as abelhas<br>nos oferecem</h2>
+
+        <div class="products-grid reveal">
+          <div class="product-chip">
+            <span>🍯</span>
+            <strong style="color:var(--cream);font-size:0.9rem;">Mel</strong>
+            <p>Antisséptico natural, energético e com propriedades antimicrobianas</p>
+          </div>
+          <div class="product-chip">
+            <span>🕯️</span>
+            <strong style="color:var(--cream);font-size:0.9rem;">Cera de Abelha</strong>
+            <p>Usada em cosméticos, velas, impermeabilizantes e instrumentos musicais</p>
+          </div>
+          <div class="product-chip">
+            <span>🌿</span>
+            <strong style="color:var(--cream);font-size:0.9rem;">Própolis</strong>
+            <p>Resina coletada de árvores com potente ação antifúngica e antibacteriana</p>
+          </div>
+          <div class="product-chip">
+            <span>🌼</span>
+            <strong style="color:var(--cream);font-size:0.9rem;">Pólen</strong>
+            <p>Suplemento rico em proteínas, vitaminas e aminoácidos essenciais</p>
+          </div>
+          <div class="product-chip">
+            <span>👑</span>
+            <strong style="color:var(--cream);font-size:0.9rem;">Geleia Real</strong>
+            <p>Alimento da rainha, rico em ácido 10-HDA, estudado por propriedades funcionais</p>
+          </div>
+          <div class="product-chip">
+            <span>💉</span>
+            <strong style="color:var(--cream);font-size:0.9rem;">Apitoxina</strong>
+            <p>Veneno da abelha; pesquisado em apiterapia para doenças inflamatórias</p>
+          </div>
+        </div>
+
+        <div style="margin-top:2rem; padding:1.5rem; border:1px solid rgba(92,138,60,0.3); background:rgba(92,138,60,0.05); border-radius:4px;" class="reveal">
+          <div style="font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--green-light);letter-spacing:0.1em;margin-bottom:0.75rem;">💡 VOCÊ SABIA?</div>
+          <p style="font-size:0.88rem; color:var(--muted); line-height:1.7;">Mel encontrado em tumbas egípcias com mais de <strong style="color:var(--cream)">3.000 anos</strong> ainda era comestível. O baixo teor de umidade, o pH ácido e o peróxido de hidrogênio natural tornam o mel um dos únicos alimentos que <strong style="color:var(--cream)">não estragam</strong> quando armazenados corretamente.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── O QUE VOCÊ PODE FAZER ── -->
+<section style="background:var(--bg2); border-top:1px solid rgba(245,166,35,0.1);" class="section-pad">
+  <div class="container">
+    <div style="text-align:center; max-width:600px; margin:0 auto 4rem;" class="reveal">
+      <div class="section-label" style="justify-content:center">Ação individual</div>
+      <h2>O que <em>você</em> pode fazer para ajudar?</h2>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; text-align:center;" class="reveal">
+      <div style="padding:2rem 1rem;">
+        <div style="font-size:2.5rem; margin-bottom:1rem;">🌻</div>
+        <strong style="color:var(--cream); font-size:0.95rem; display:block; margin-bottom:0.5rem;">Plante flores nativas</strong>
+        <p style="font-size:0.82rem; color:var(--muted);">Girassol, lavanda, ora-pro-nóbis e aroeira são opções que atraem polinizadores em qualquer tamanho de espaço.</p>
+      </div>
+      <div style="padding:2rem 1rem;">
+        <div style="font-size:2.5rem; margin-bottom:1rem;">🚫</div>
+        <strong style="color:var(--cream); font-size:0.95rem; display:block; margin-bottom:0.5rem;">Evite agrotóxicos</strong>
+        <p style="font-size:0.82rem; color:var(--muted);">Prefira produtos orgânicos e apoie agricultores locais que adotam manejo integrado de pragas.</p>
+      </div>
+      <div style="padding:2rem 1rem;">
+        <div style="font-size:2.5rem; margin-bottom:1rem;">💧</div>
+        <strong style="color:var(--cream); font-size:0.95rem; display:block; margin-bottom:0.5rem;">Disponibilize água</strong>
+        <p style="font-size:0.82rem; color:var(--muted);">Um recipiente raso com pedrinhas e água limpa pode salvar abelhas no calor intenso — elas precisam de água para refrigerar a colmeia.</p>
+      </div>
+      <div style="padding:2rem 1rem;">
+        <div style="font-size:2.5rem; margin-bottom:1rem;">📢</div>
+        <strong style="color:var(--cream); font-size:0.95rem; display:block; margin-bottom:0.5rem;">Eduque e compartilhe</strong>
+        <p style="font-size:0.82rem; color:var(--muted);">Desmistifique o medo de abelhas: elas só picam quando ameaçadas. Compartilhe informação científica em vez de mitos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── QUIZ ── -->
+<section id="quiz" class="quiz-section section-pad">
+  <div class="quiz-wrap container">
+    <div class="section-label reveal" style="justify-content:center">Teste seu conhecimento</div>
+    <h2 class="reveal">Quiz: Você é um<br>entomologista nato?</h2>
+    <p class="reveal" style="color:var(--muted); font-size:0.9rem;">Responda as 5 perguntas abaixo e veja quanto você aprendeu sobre as abelhas!</p>
+
+    <div class="quiz-box reveal">
+      <div class="quiz-score" id="quiz-score">Pergunta 1 de 5</div>
+      <div class="quiz-question" id="quiz-question">Carregando...</div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <button class="btn btn-primary quiz-next" id="quiz-next" style="display:none;" onclick="nextQuestion()">Próxima →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">🐝 Abelhas: Arquitetas da Vida</div>
+      <p>Trabalho desenvolvido para o Concurso Agrinho 2026 — Ensino Médio, 1º Ano. Este material tem fins educativos e científicos.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navegar</h4>
+      <ul>
+        <li><a href="#intro">Sobre as abelhas</a></li>
+        <li><a href="#anatomia">Anatomia</a></li>
+        <li><a href="#ecologia">Ecologia</a></li>
+        <li><a href="#apicultura">Apicultura</a></li>
+        <li><a href="#quiz">Quiz</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Referências</h4>
+      <ul>
+        <li><a href="#">FAO — Pollinators Report</a></li>
+        <li><a href="#">IPBES 2019 Global Assessment</a></li>
+        <li><a href="#">EMBRAPA Meio Ambiente</a></li>
+        <li><a href="#">IBGE — Censo Agropecuário</a></li>
+        <li><a href="#">SBEsb — Soc. Bras. de Entomologia</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 — Agrinho — Programa Educação no Campo. Todos os direitos reservados.</p>
+    <span>AGRINHO 2026</span>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════ SCRIPTS ═══════════════════════════════ -->
+<script>
+// ─── HEXAGON CANVAS BACKGROUND ───────────────────────────────────────────
+const canvas = document.getElementById('hex-canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  drawHexGrid();
+}
+
+function hexPath(x, y, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const angle = Math.PI / 180 * (60 * i - 30);
+    const px = x + r * Math.cos(angle);
+    const py = y + r * Math.sin(angle);
+    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function drawHexGrid() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const r = 40;
+  const w = r * 2;
+  const h = Math.sqrt(3) * r;
+  ctx.strokeStyle = '#F5A623';
+  ctx.lineWidth = 0.8;
+
+  for (let row = -1; row < (canvas.height / h) + 2; row++) {
+    for (let col = -1; col < (canvas.width / (w * 0.75)) + 2; col++) {
+      const x = col * w * 0.75;
+      const y = row * h + (col % 2 === 0 ? 0 : h / 2);
+      hexPath(x, y, r - 2);
+      ctx.stroke();
+    }
+  }
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// ─── POLLEN PARTICLES ────────────────────────────────────────────────────
+function createPollen() {
+  const p = document.createElement('div');
+  p.className = 'pollen';
+  const size = Math.random() * 4 + 2;
+  p.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${Math.random() * 100}vw;
+    animation-duration:${Math.random() * 15 + 10}s;
+    animation-delay:${Math.random() * 5}s;
+  `;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 25000);
+}
+
+setInterval(createPollen, 800);
+
+// ─── SCROLL REVEAL ────────────────────────────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ─── BAR CHART ANIMATION ─────────────────────────────────────────────────
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.bar-fill').forEach(b => {
+        b.style.animation = 'none';
+        b.offsetHeight; // reflow
+        b.style.animation = '';
+      });
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.bar-chart, [class*="bar-item"]').forEach(el => barObserver.observe(el));
+
+// ─── QUIZ ────────────────────────────────────────────────────────────────
+const questions = [
+  {
+    q: "Qual é a função principal dos zangões na colmeia?",
+    opts: ["Coletar néctar e pólen", "Fertilizar a rainha", "Defender a entrada da colmeia", "Produzir cera para os alvéolos"],
+    correct: 1,
+    exp: "✅ Correto! Os zangões são machos cujo único papel é fertilizar a rainha durante o voo nupcial. Eles não possuem ferrão nem coletam alimento."
+  },
+  {
+    q: "Como as abelhas comunicam a localização de flores ricas em néctar para as companheiras?",
+    opts: ["Liberando feromônios no ar", "Pela Waggle Dance (dança em forma de 8)", "Emitindo sons ultrassônicos", "Mudando a cor do abdome"],
+    correct: 1,
+    exp: "✅ Correto! A Waggle Dance é uma das formas mais sofisticadas de comunicação no reino animal, codificando direção (em relação ao sol) e distância da fonte de alimento."
+  },
+  {
+    q: "O que é a Síndrome do Colapso das Colônias (CCD)?",
+    opts: ["Uma doença causada pelo ácaro Varroa destructor", "O processo natural de enxameação das colmeias", "O desaparecimento em massa de abelhas operárias sem causa única definida", "A morte da rainha por envelhecimento"],
+    correct: 2,
+    exp: "✅ Certo! O CCD é um fenômeno documentado desde 2006 em que colônias perdem suas operárias misteriosamente. Pesticidas, parasitas e estresse ambiental são fatores contribuintes."
+  },
+  {
+    q: "Qual dos seguintes compostos presente no mel impede que ele estrague?",
+    opts: ["Frutose em alta concentração", "Peróxido de hidrogênio + baixo pH + baixa umidade", "Vitamina C antioxidante natural", "Proteínas antibióticas da geleia real"],
+    correct: 1,
+    exp: "✅ Exato! A combinação de H₂O₂ (produzido pela glicose oxidase), pH entre 3,2–4,5 e umidade inferior a 20% cria um ambiente hostil para microrganismos."
+  },
+  {
+    q: "As abelhas sem ferrão (meliponíneas) são nativas do Brasil. Qual dessas afirmações sobre elas é verdadeira?",
+    opts: ["Produzem mel com sabor idêntico ao de Apis mellifera", "São agressivas e atacam em grupos maiores que as abelhas europeias", "Existem mais de 400 espécies nativas no Brasil e são polinizadoras essenciais", "Não constroem colmeias organizadas como as abelhas europeias"],
+    correct: 2,
+    exp: "✅ Correto! O Brasil abriga a maior diversidade de meliponíneas do mundo. Espécies como Jataí, Mandaçaia e Tiúba são fundamentais para a polinização de culturas e florestas nativas."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('quiz-score').textContent = `Pergunta ${current + 1} de ${questions.length}`;
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-feedback').textContent = '';
+  document.getElementById('quiz-next').style.display = 'none';
+
+  const optContainer = document.getElementById('quiz-options');
+  optContainer.innerHTML = '';
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i, btn, q);
+    optContainer.appendChild(btn);
+  });
+}
+
+function selectAnswer(index, btn, q) {
+  if (answered) return;
+  answered = true;
+
+  const allBtns = document.querySelectorAll('.quiz-opt');
+
+  if (index === q.correct) {
+    btn.classList.add('correct');
+    score++;
+    document.getElementById('quiz-feedback').style.color = '#7DB85A';
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.correct].classList.add('correct');
+    document.getElementById('quiz-feedback').style.color = '#e74c3c';
+  }
+
+  document.getElementById('quiz-feedback').textContent = q.exp;
+
+  const nextBtn = document.getElementById('quiz-next');
+  nextBtn.style.display = 'inline-flex';
+
+  if (current === questions.length - 1) {
+    nextBtn.textContent = 'Ver resultado 🏆';
+  }
+}
+
+function nextQuestion() {
+  current++;
+
+  if (current >= questions.length) {
+    showResult();
+    return;
+  }
+
+  loadQuestion();
+}
+
+function showResult() {
+  const box = document.querySelector('.quiz-box');
+  const pct = Math.round((score / questions.length) * 100);
+
+  let msg, emoji;
+  if (pct === 100) { msg = "Excelente! Você é um verdadeiro especialista em apicultura!"; emoji = "🏆"; }
+  else if (pct >= 80) { msg = "Muito bem! Você domina o assunto sobre abelhas!"; emoji = "🌟"; }
+  else if (pct >= 60) { msg = "Bom trabalho! Continue explorando o mundo das abelhas."; emoji = "🐝"; }
+  else { msg = "Boa tentativa! Revise o conteúdo e tente novamente."; emoji = "📚"; }
+
+  box.innerHTML = `
+    <div style="text-align:center; padding:1rem;">
+      <div style="font-size:4rem; margin-bottom:1rem;">${emoji}</div>
+      <div style="font-family:'Playfair Display',serif; font-size:2rem; color:var(--cream); margin-bottom:0.5rem;">${score}/${questions.length} acertos</div>
+      <div style="font-family:'Space Mono',monospace; font-size:0.8rem; color:var(--amber); margin-bottom:1.5rem;">${pct}% de aproveitamento</div>
+      <p style="color:var(--muted); margin-bottom:2rem;">${msg}</p>
+      <button class="btn btn-primary" onclick="resetQuiz()">Tentar novamente 🔄</button>
+    </div>
+  `;
+}
+
+function resetQuiz() {
+  current = 0;
+  score = 0;
+
+  const box = document.querySelector('.quiz-box');
+  box.innerHTML = `
+    <div class="quiz-score" id="quiz-score"></div>
+    <div class="quiz-question" id="quiz-question"></div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+    <button class="btn btn-primary quiz-next" id="quiz-next" style="display:none;" onclick="nextQuestion()">Próxima →</button>
+  `;
+
+  loadQuestion();
+}
+
+loadQuestion();
+
+// ─── SMOOTH NAV HIGHLIGHT ────────────────────────────────────────────────
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === `#${current}` ? 'var(--amber)' : '';
+  });
+});
+</script>
+</body>
+</html>
